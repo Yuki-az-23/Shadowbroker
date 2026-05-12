@@ -1,0 +1,21 @@
+services:
+  companion:
+    build:
+      context: ./telegram_companion
+      dockerfile: Dockerfile
+    container_name: shadowbroker-companion
+    environment:
+      - COMPANION_TELEGRAM_BOT_TOKEN=${COMPANION_TELEGRAM_BOT_TOKEN:-}
+      - COMPANION_OLLAMA_BASE_URL=${COMPANION_OLLAMA_BASE_URL:-http://host.docker.internal:11434}
+      - COMPANION_OLLAMA_MODEL=${COMPANION_OLLAMA_MODEL:-llama3}
+      - COMPANION_SHADOWBROKER_URL=http://backend:8000
+      - COMPANION_ADMIN_KEY=${ADMIN_KEY:-}
+    depends_on:
+      backend:
+        condition: service_healthy
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          memory: 256M
+          cpus: '0.5'
