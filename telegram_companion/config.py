@@ -5,8 +5,8 @@ from functools import lru_cache
 class CompanionSettings(BaseSettings):
     telegram_bot_token: str = ""
     ollama_base_url: str = "http://localhost:11434"
-    ollama_model: str = "llama3"
-    ollama_cloud_models: list[str] = ["gemma2", "mistral", "qwen2"]
+    ollama_api_key: str = ""
+    ollama_model: str = "kimi-k2.6:cloud"
     shadowbroker_url: str = "http://localhost:8000"
     admin_key: str = ""
     max_history_turns: int = 20

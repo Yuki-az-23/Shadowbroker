@@ -11,6 +11,13 @@ logger = logging.getLogger(__name__)
 _settings = get_settings()
 
 
+def _auth_headers() -> dict[str, str]:
+    h = {}
+    if _settings.ollama_api_key:
+        h["Authorization"] = f"Bearer {_settings.ollama_api_key}"
+    return h
+
+
 def _build_chat_payload(messages: list[ChatMessage], tools: list[dict] | None = None) -> dict:
     payload: dict = {
         "model": _settings.ollama_model,
@@ -34,6 +41,7 @@ async def chat(
         resp = await client.post(
             f"{_settings.ollama_base_url}/api/chat",
             json=payload,
+            headers=_auth_headers(),
         )
         resp.raise_for_status()
         data = resp.json()
@@ -53,7 +61,7 @@ async def chat(
 
 async def list_models() -> list[str]:
     async with httpx.AsyncClient(timeout=10.0) as client:
-        resp = await client.get(f"{_settings.ollama_base_url}/api/tags")
+        resp = await client.get(f"{_settings.ollama_base_url}/api/tags", headers=_auth_headers())
         resp.raise_for_status()
         return [m["name"] for m in resp.json().get("models", [])]
 
@@ -61,7 +69,7 @@ async def list_models() -> list[str]:
 async def is_available() -> bool:
     try:
         async with httpx.AsyncClient(timeout=5.0) as client:
-            resp = await client.get(f"{_settings.ollama_base_url}/api/version")
+            resp = await client.get(f"{_settings.ollama_base_url}/api/version", headers=_auth_headers())
             return resp.status_code == 200
     except Exception:
         return False
